@@ -1,0 +1,429 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CityDwells</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- External Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav id="nav" class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">CityDwells</a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#home">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#about-us">About us</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="#agents">Agents</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="#bill">Pay bills</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="#apply-house">Apply</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#contact-us">Contact Us</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Home Section -->
+<section id="home">
+  <div class="container my-5">
+    <div class="row">
+        {% for house in houses %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <!-- Fetch image dynamically from media, fallback to static if empty -->
+                {% if house.image %}
+                    <img src="{{ house.image.url }}" class="card-img-top" alt="House {{ house.house_number }}" style="object-fit: cover; height: 200px;">
+                {% else %}
+                    <img src="{% static 'images/room.jpeg' %}" class="card-img-top" alt="Property" style="object-fit: cover; height: 200px;">
+                {% endif %}
+
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">House {{ house.house_number }}</h5>
+                    <p class="card-text">{{ house.description }}</p>
+                    <p class="text-primary fw-bold mt-auto">KES {{ house.price }}</p>
+                    <a href="#apply-house" class="btn btn-primary w-100">Apply Now</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-4">
+            <p class="text-muted">No house listings available right now.</p>
+        </div>
+        {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- About Us Section -->
+<section id="about-us">
+<div class="container my-5 p-4 bg-light rounded shadow-sm">
+    <div class="row align-items-center">
+        <div class="col-lg-12">
+            <h2 class="fw-bold text-dark mb-3">About us</h2>
+            <p class="text-muted mb-2">
+                <i class="bi bi-geo-alt-fill text-danger"></i> Located near Thiongo Road, right next to New Purpose Shekinah Glory School, Nairobi.
+            </p>
+            <hr class="my-4">
+
+            <p class="lead text-secondary" style="font-size: 1.1rem; line-height: 1.8;">
+                <strong>CityDwells</strong> is a prestigious and highly desirable residential community offering an exceptional living experience in Nairobi.
+                Designed to accommodate diverse lifestyle needs, our property features beautifully crafted, modern spaces, including cozy bedsitters
+                and spacious one-bedroom apartments at remarkably affordable base rental rates. It remains the perfect choice for young professionals,
+                students, and small families seeking comfort, safety, and convenience.
+            </p>
+
+            <div class="row g-3 my-3">
+                <div class="col-md-4">
+                    <div class="p-3 bg-white border rounded d-flex align-items-center">
+                        <span class="fs-3 me-3">💧</span>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Water Supply</h6>
+                            <small class="text-muted">Continuous availability</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-white border rounded d-flex align-items-center">
+                        <span class="fs-3 me-3">🌐</span>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Internet Ready</h6>
+                            <small class="text-muted">Fiber cable infrastructure</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-white border rounded d-flex align-items-center">
+                        <span class="fs-3 me-3">🛡️</span>
+                        <div>
+                            <h6 class="mb-0 fw-bold">24/7 Security</h6>
+                            <small class="text-muted">Safe & secure perimeter</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-warning d-flex align-items-center mt-4" role="alert">
+                <span class="me-2">💡</span>
+                <div>
+                    <strong>Important Note:</strong> Monthly water and electricity consumption bills are metered individually and are billed separately from the base rent.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</section>
+
+<!-- Agents Section -->
+<!-- Agents Section -->
+<section id="agents">
+  <div class="container my-5">
+    <h2>Our Agents</h2>
+    <div class="row">
+        {% for agent in agents %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                {% if agent.photo %}
+                    <img src="{{ agent.photo.url }}" class="card-img-top" alt="{{ agent.name }}" style="object-fit: cover; height: 200px;">
+                {% else %}
+                    <img src="{% static 'images/ward.jpeg' %}" class="card-img-top" alt="Default Agent" style="object-fit: cover; height: 200px;">
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ agent.name }}</h5>
+                    <p class="card-text text-muted mb-1">{{ agent.role|default:"Agent" }}</p>
+                    <p class="card-text"><strong>Phone:</strong> {{ agent.phone_number }}</p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-4">
+            <p class="text-muted">No agents listed currently.</p>
+        </div>
+        {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Rent & Water Payment Section -->
+<section class="payment-section" id="bill">
+  <div class="payment-header">
+    <h2>Pay Your Bill</h2>
+    <p>Select your bill and enter payment details</p>
+  </div>
+    <!-- Django Messages Display -->
+                {% if messages %}
+                    {% for message in messages %}
+                        {% if 'bill_msg' in message.extra_tags %}
+                       <div class="alert alert-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag }}{% endif %} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+
+  <form class="payment-form" action="{% url 'home' %}" method="POST">
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="payment">
+
+    <div class="form-group">
+      <label>Bill Type</label>
+      <div class="bill-type-options">
+        <div class="bill-option">
+          <input type="radio" id="bill-rent" name="bill_type" value="Rent" checked>
+          <label for="bill-rent">Rent</label>
+        </div>
+        <div class="bill-option">
+          <input type="radio" id="bill-water" name="bill_type" value="Water">
+          <label for="bill-water">Water</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="house-number">House / Unit Number</label>
+      <input type="text" id="house-number" name="house_number" placeholder="e.g., House A4 or 102" required>
+    </div>
+
+    <div class="form-group">
+      <label for="phone-number">Phone Number</label>
+      <input type="tel" id="phone-number" name="phone_number" placeholder="e.g., 0712345678" required>
+    </div>
+
+    <div class="form-group">
+      <label for="amount">Amount</label>
+      <input type="number" id="amount" name="amount" placeholder="Enter amount" min="1" step="any" required>
+    </div>
+
+    <button type="submit" class="submit-btn">Pay Now</button>
+  </form>
+</section>
+<!-- Apply House Section -->
+<section id="apply-house">
+    <div id="apply" class="container my-5 p-4 bg-white rounded shadow-sm border">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-dark">Apply for a House / Book a Tour</h2>
+            <p class="text-muted mx-auto" style="max-width: 600px;">
+                Ready to find your next home? Fill out your application or schedule an on-site apartment viewing below.
+            </p>
+            <div class="mx-auto my-2 bg-success rounded" style="width: 50px; height: 3px;"></div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+
+                <!-- Django Messages Display -->
+                        {% if messages %}
+             {% for message in messages %}
+                 {% if 'apply-house_msg' in message.extra_tags %}
+                     <div class="alert alert-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag }}{% endif %} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+                <!-- Form targeting Django view -->
+                <form method="POST" action="{% url 'home' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="form_type" value="house_application">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-secondary">Applicant Full Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="John Doe" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-secondary">Phone Number</label>
+                            <input type="tel" name="phone" class="form-control" placeholder="e.g. 0712345678" required>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-secondary">Preferred Apartment Type</label>
+                            <select name="apartment_type" class="form-select" required>
+                                <option value="" selected disabled>Choose apartment layout...</option>
+                                <option value="Bedsitter">Bedsitter Apartment</option>
+                                <option value="1-Bedroom">1-Bedroom Apartment</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-secondary">Target Move-in / Tour Date</label>
+                            <input type="date" name="preferred_date" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-secondary">Additional Preferences or Comments (Optional)</label>
+                        <textarea name="application_details" class="form-control" rows="3" placeholder="Let us know if you require specific floor preferences, parking, etc..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 py-2 fw-bold shadow-sm">Submit House Application</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Contact Section -->
+<section id="contact-us">
+    <div id="contact" class="container my-5 p-4 bg-white rounded shadow-sm border">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-dark">Get in Touch / Share Feedback</h2>
+            <p class="text-muted mx-auto" style="max-width: 600px;">
+                Have a suggestion or want to lodge an official complaint? Leave your details below and our team will respond immediately.
+            </p>
+            <div class="mx-auto my-2 bg-primary rounded" style="width: 50px; height: 3px;"></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-7">
+
+                <!-- Django Messages Display -->
+                                {% if messages %}
+                        {% for message in messages %}
+                            {% if 'contact-us_msg' in message.extra_tags %}
+                            <div class="alert alert-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag }}{% endif %} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+
+                <form method="POST" action="{% url 'home' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="form_type" value="contact_feedback">
+
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="form-label fw-bold small text-secondary">Your Full Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="John Doe" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label fw-bold small text-secondary">Phone Number</label>
+                            <input type="tel" name="phone" class="form-control" placeholder="e.g. 0712345678" maxlength="10" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 mt-3">
+                        <label class="form-label fw-bold small text-secondary">What can we help you with?</label>
+                        <!-- FIXED: name="help_type" and value="Formal Complaint" -->
+                        <select name="help_type" class="form-select" required>
+                            <option value="General Feedback">Submit General Feedback / Suggestion</option>
+                            <option value="Formal Complaint">Lodge a Formal Complaint</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-secondary">Your Message, Feedback, or Complaint Details</label>
+                        <!-- FIXED: name="feedback_details" -->
+                        <textarea name="feedback_details" class="form-control" rows="4" placeholder="Please type your message or details here..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">Submit Feedback</button>
+                </form>
+            </div>
+
+            <div class="col-md-5 d-flex flex-column justify-content-between bg-light p-4 rounded border">
+                <div>
+                    <h5 class="fw-bold text-dark mb-3">On-Site Resident Office</h5>
+                    <p class="text-secondary small mb-2">
+                        <i class="bi bi-geo-alt-fill text-danger me-2"></i> Thiongo Road, Next to New Purpose Shekinah Glory School, Nairobi.
+                    </p>
+                    <p class="text-secondary small mb-3">
+                        <i class="bi bi-clock-fill text-primary me-2"></i> Management Hours: Mon - Sat (8:00 AM - 5:00 PM)
+                    </p>
+                </div>
+
+                <div class="border-top pt-3">
+                    <h6 class="fw-bold text-dark mb-2">Need an Instant Response?</h6>
+                    <p class="text-muted small mb-3">Skip the form queues and chat directly with our leasing desk operations office.</p>
+                    <a href="https://wa.me" target="_blank" class="btn btn-success w-100 py-2 fw-bold">
+                        <i class="bi bi-whatsapp me-2"></i> Chat on WhatsApp
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-dark text-white pt-5 pb-3 border-top border-secondary">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <h5 class="fw-bold text-primary mb-3">CityDwells</h5>
+                <p class="text-white-50 small mb-0" style="line-height: 1.6;">
+                    Providing modern, elegant, and secure residential housing models in Nairobi. Experience affordable premium spaces tailored for comfort and convenience.
+                </p>
+            </div>
+
+            <div class="col-md-4">
+                <h5 class="fw-bold text-light mb-3">Quick Links</h5>
+                <ul class="list-unstyled space-y-2">
+                    <li class="mb-2"><a href="#home" class="text-white-50 text-decoration-none small hover-link">Home</a></li>
+                    <li class="mb-2"><a href="#about-us" class="text-white-50 text-decoration-none small hover-link">About us</a></li>
+                    <li class="mb-2"><a href="#agents" class="text-white-50 text-decoration-none small hover-link">Agents</a></li>
+                    <li class="mb-2"><a href="#bill" class="text-white-50 text-decoration-none small hover-link">Pay bills</a></li>
+                    <li class="mb-2"><a href="#apply" class="text-white-50 text-decoration-none small hover-link">Apply</a></li>
+                    <li class="mb-2"><a href="#contact" class="text-white-50 text-decoration-none small hover-link">Contact us</a></li>
+                </ul>
+            </div>
+
+            <div class="col-md-4">
+                <h5 class="fw-bold text-light mb-3">Community Location</h5>
+                <p class="text-white-50 small mb-2">
+                    <i class="bi bi-geo-alt text-primary me-2"></i> Thiongo Road, Next to New Purpose Shekinah Glory School, Nairobi, Kenya.
+                </p>
+                <p class="text-white-50 small mb-2">
+                    <i class="bi bi-envelope text-primary me-2"></i> info@citydwells.co.ke
+                </p>
+                <p class="text-white-50 small mb-0">
+                    <i class="bi bi-telephone text-primary me-2"></i> +254 712 345 678
+                </p>
+            </div>
+        </div>
+
+        <hr class="mt-4 mb-3 border-secondary">
+
+        <div class="row align-items-center">
+            <div class="col-md-6 text-center text-md-start">
+                <p class="mb-0 text-white-50 small">&copy; 2026 CityDwells Apartments. All Rights Reserved.</p>
+            </div>
+            <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
+                <small class="text-white-50">Designed securely for CityDwells Operations</small>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
