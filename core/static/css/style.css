@@ -120,3 +120,197 @@ section {
   text-decoration: underline !important;
   transition: color 0.2s ease-in-out;
 }
+
+/* Optional Dark Overlay */
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1;
+}
+
+
+.hero {
+    position: relative;
+    width: 100%;
+    min-height: 750px;
+    overflow: hidden;
+    background-color: #10251f;
+}
+
+/* Full hero image */
+.hero-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/*
+The first gradient creates the left-to-right fade.
+The second gradient darkens the bottom slightly.
+*/
+.hero-fade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(5, 28, 22, 0.95) 0%,
+            rgba(5, 28, 22, 0.82) 25%,
+            rgba(5, 28, 22, 0.55) 45%,
+            rgba(5, 28, 22, 0.18) 65%,
+            rgba(5, 28, 22, 0) 82%
+        ),
+        linear-gradient(
+            0deg,
+            rgba(5, 20, 16, 0.35) 0%,
+            transparent 45%
+        );
+}
+
+/* Writing above the image and fade */
+.hero-content {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    min-height: 750px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 80px 36px;
+
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+
+    color: white;
+}
+
+.hero-label {
+    margin: 0 0 26px;
+    color: #f0b25b;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+}
+
+.hero-content h1 {
+    margin: 0;
+    font-size: clamp(70px, 9vw, 140px);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -5px;
+}
+
+.hero-description {
+    margin: 36px 0 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: clamp(22px, 2.2vw, 36px);
+    line-height: 1.5;
+}
+
+.hero-button {
+    display: inline-block;
+    margin-top: 45px;
+    border-radius: 999px;
+    background-color: #ebb15d;
+    padding: 20px 35px;
+
+    color: #062c22;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.hero-button:hover {
+    transform: translateY(-2px);
+    background-color: #f4c57e;
+    color: #062c22;
+}
+
+
+.homes-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 40px;
+    padding: 45px 0 35px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.homes-intro-content {
+    max-width: 600px;
+}
+
+.kicker-line {
+    width: 30px;
+    height: 2px;
+    background: #c46b36;
+}
+
+
+.homes-intro-card {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    padding: 40px 45px;
+    border-radius: 16px;
+    border: 1px solid #eeeeee;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+    margin: 30px 0;
+    overflow: hidden;
+}
+
+.homes-intro-content {
+    max-width: 650px;
+    position: relative;
+    z-index: 2;
+}
+
+.section-kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #2563EB;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.kicker-line {
+    width: 28px;
+    height: 2px;
+    background: #2563EB;
+}
+
+.homes-intro-card {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    max-width: 950px;       /* Controls card width */
+    margin: 20px auto;      /* Centres the card */
+
+    padding: 25px 30px;     /* Reduces internal spacing */
+    border-radius: 12px;
+
+    background: #ffffff;
+    border: 1px solid #eeeeee;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
