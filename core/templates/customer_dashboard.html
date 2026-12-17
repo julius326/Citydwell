@@ -1,0 +1,422 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard | CityDwells{% endblock %}
+
+{% block content %}
+
+<style>
+    .dashboard-wrapper {
+        padding: 40px 0;
+        background: #f7f6f0;
+        min-height: 85vh;
+    }
+
+    .dashboard-card {
+        background: #ffffff;
+        border: none;
+        border-radius: 14px;
+        padding: 24px;
+        height: 100%;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+    }
+
+    .dashboard-title {
+        color: #153d2b;
+        font-weight: 700;
+    }
+
+    .dashboard-label {
+        color: #777;
+        font-size: 14px;
+    }
+
+    .dashboard-value {
+        color: #153d2b;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .payment-table th {
+        color: #555;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .payment-table td {
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .status-completed {
+        background: #dff5e7;
+        color: #176b38;
+    }
+
+    .status-pending {
+        background: #fff1cc;
+        color: #856404;
+    }
+
+    .status-failed {
+        background: #f8d7da;
+        color: #842029;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .logout-btn {
+        background: #153d2b;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
+
+    .logout-btn:hover {
+        background: #245c40;
+        color: white;
+    }
+</style>
+
+
+<div class="dashboard-wrapper">
+
+    <div class="container">
+
+        <!-- Dashboard Heading and Logout -->
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+            <div>
+                <h2 class="dashboard-title">
+                    Welcome, {{ request.user.username }}
+                </h2>
+
+                <p class="text-muted mb-0">
+                    Manage your tenancy and track your payments.
+                </p>
+            </div>
+
+            <form method="POST" action="{% url 'tenant_logout' %}">
+                {% csrf_token %}
+
+                <button type="submit" class="logout-btn">
+                    <i class="bi bi-box-arrow-right me-2"></i>
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+
+        {% if error %}
+            <div class="alert alert-warning">
+                {{ error }}
+            </div>
+        {% endif %}
+
+
+        <!-- Summary Cards -->
+
+        <div class="row g-4 mb-4">
+
+            <div class="col-md-4">
+
+                <div class="dashboard-card">
+
+                    <p class="dashboard-label">My House</p>
+
+                    <h4 class="dashboard-value">
+
+                        {% if profile and profile.house %}
+                            {{ profile.house.house_number }}
+                        {% else %}
+                            Not assigned
+                        {% endif %}
+
+                    </h4>
+
+                    <small class="text-muted">
+                        Assigned property
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-4">
+
+                <div class="dashboard-card">
+
+                    <p class="dashboard-label">Monthly Rent</p>
+
+                    <h4 class="dashboard-value">
+
+                        {% if profile and profile.house %}
+                            KSh {{ profile.house.price|floatformat:2 }}
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </h4>
+
+                    <small class="text-muted">
+                        Based on your assigned house
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-4">
+
+                <div class="dashboard-card">
+
+                    <p class="dashboard-label">Total Payments</p>
+
+                    <h4 class="dashboard-value">
+                        {{ payments.count }}
+                    </h4>
+
+                    <small class="text-muted">
+                        Recorded payment transactions
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Tenant Information -->
+
+        <div class="row g-4 mb-4">
+
+            <div class="col-lg-5">
+
+                <div class="dashboard-card">
+
+                    <h5 class="dashboard-title mb-3">
+                        Tenant Information
+                    </h5>
+
+                    <p>
+                        <span class="dashboard-label">Full name</span><br>
+
+                        <strong>
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        <span class="dashboard-label">Email address</span><br>
+
+                        <strong>
+                            {{ request.user.email|default:"Not provided" }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        <span class="dashboard-label">Phone number</span><br>
+
+                        <strong>
+
+                            {% if profile %}
+                                {{ profile.phone_number|default:"Not provided" }}
+                            {% else %}
+                                Not available
+                            {% endif %}
+
+                        </strong>
+                    </p>
+
+                    <p class="mb-0">
+                        <span class="dashboard-label">Registration date</span><br>
+
+                        <strong>
+
+                            {% if profile %}
+                                {{ profile.date_registered|date:"d M Y" }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </strong>
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-lg-7">
+
+                <div class="dashboard-card">
+
+                    <h5 class="dashboard-title mb-3">
+                        Property Information
+                    </h5>
+
+                    {% if profile and profile.house %}
+
+                        <p>
+                            <span class="dashboard-label">House number</span><br>
+                            <strong>{{ profile.house.house_number }}</strong>
+                        </p>
+
+                        <p>
+                            <span class="dashboard-label">Monthly rent</span><br>
+                            <strong>
+                                KSh {{ profile.house.price|floatformat:2 }}
+                            </strong>
+                        </p>
+
+                        <p>
+                            <span class="dashboard-label">Property description</span><br>
+                            {{ profile.house.description|default:"No description available." }}
+                        </p>
+
+                    {% else %}
+
+                        <p class="text-muted mb-0">
+                            No house has been assigned to your account yet.
+                            Please contact CityDwells management.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Payment History -->
+
+        <div class="dashboard-card">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h5 class="dashboard-title mb-0">
+                    Payment History
+                </h5>
+
+                <span class="dashboard-label">
+                    {{ payments.count }} records
+                </span>
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table payment-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Reference</th>
+                            <th>Bill type</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>M-Pesa receipt</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for payment in payments %}
+
+                            <tr>
+
+                                <td>#{{ payment.id }}</td>
+
+                                <td>{{ payment.bill_type }}</td>
+
+                                <td>
+                                    KSh {{ payment.amount|floatformat:2 }}
+                                </td>
+
+                                <td>
+                                    {{ payment.created_at|date:"d M Y" }}
+                                </td>
+
+
+                                <td>
+
+                                    {% if payment.status == "Completed" %}
+
+                                        <span class="status-badge status-completed">
+                                            Completed
+                                        </span>
+
+                                    {% elif payment.status == "Pending" %}
+
+                                        <span class="status-badge status-pending">
+                                            Pending
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge status-failed">
+                                            {{ payment.status }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+
+                                    {% if payment.transaction_id %}
+                                        {{ payment.transaction_id }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    You have no payment records yet.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+

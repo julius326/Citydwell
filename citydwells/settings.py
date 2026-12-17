@@ -138,3 +138,15 @@ import os
 # Base directory for user-uploaded media files
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+MPESA_CALLBACK_URL = os.getenv(
+    'MPESA_CALLBACK_URL',
+    'https://stopwatch-unsightly-ovary.ngrok-free.dev/api/mpesa-callback/'
+)
+
+# Authentication settings
+LOGIN_URL = 'tenant_login'
+
+LOGIN_REDIRECT_URL = 'tenant_dashboard'
+
+LOGOUT_REDIRECT_URL = 'home'

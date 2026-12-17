@@ -1,11 +1,41 @@
 import json
-from django.shortcuts import render, redirect
-from django.contrib import messages
+import logging
+import re
+from decimal import Decimal, InvalidOperation
+
+from django.conf import settings
+from django.db import transaction
 from django.http import JsonResponse
+from django.shortcuts import render, redirect
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 from django_daraja.mpesa.core import MpesaClient  # Import Daraja Client
+
 from .forms import HouseApplicationForm, FeedbackForm, PaymentForm
-from .models import Payment, House, Agent
+from .models import Payment, House, Agent, TenantProfile
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.views.decorators.csrf import ensure_csrf_cookie
+from .forms import TenantRegistrationForm
+from django.contrib.auth.views import LoginView
+from django.shortcuts import get_object_or_404
+
+
+
+def format_mpesa_phone(phone):
+    phone = re.sub(r'[\s\-]', '', phone)
+
+    if phone.startswith('+254'):
+        phone = phone[1:]
+
+    elif phone.startswith('0') and len(phone) == 10:
+        phone = '254' + phone[1:]
+
+    if not re.fullmatch(r'254[17]\d{8}', phone):
+        raise ValueError("Enter a valid Kenyan Safaricom phone number.")
+
+    return phone
 
 
 def home(request):
@@ -18,67 +48,155 @@ def home(request):
 
         # 1. Payment Form (M-Pesa STK Push Integration)
         if form_type == 'payment':
+
             bill_type = request.POST.get('bill_type', 'Rent')
-            house_number = request.POST.get('house_number')
+            house_number = request.POST.get('house_number', '').strip()
             phone_number = request.POST.get('phone_number', '').strip()
             amount_raw = request.POST.get('amount')
 
-            # Fix 1: Combine house_number and bill_type for account_reference so it is never NULL
-            account_ref = f"{house_number} ({bill_type})"
-
-            # Fix 2: Convert amount safely to integer for Daraja
-            try:
-                amount = int(float(amount_raw))
-            except (ValueError, TypeError):
-                messages.error(request, "Invalid amount entered.", extra_tags='bill_msg')
+            # Validate bill type
+            if bill_type not in dict(Payment.BILL_TYPES):
+                messages.error(
+                    request,
+                    "Invalid bill type.",
+                    extra_tags='bill_msg'
+                )
                 return redirect('/#bill')
 
-            # Fix 3: Format phone number properly (handling 07..., 01..., +254...)
-            formatted_phone = phone_number
-            if formatted_phone.startswith('0'):
-                formatted_phone = '254' + formatted_phone[1:]
-            elif formatted_phone.startswith('+'):
-                formatted_phone = formatted_phone[1:]
+            # Validate house number
+            if not house_number:
+                messages.error(
+                    request,
+                    "Please enter your house number.",
+                    extra_tags='bill_msg'
+                )
+                return redirect('/#bill')
 
-            # Save initial pending transaction record in DB
+            # Validate phone number
+            try:
+                formatted_phone = format_mpesa_phone(phone_number)
+            except ValueError as e:
+                messages.error(
+                    request,
+                    str(e),
+                    extra_tags='bill_msg'
+                )
+                return redirect('/#bill')
+
+            # Validate amount without silently rounding it
+            try:
+                amount_decimal = Decimal(amount_raw)
+
+                if (
+                        not amount_decimal.is_finite()
+                        or amount_decimal <= 0
+                        or amount_decimal != amount_decimal.to_integral_value()
+                ):
+                    raise ValueError
+
+                amount = int(amount_decimal)
+
+            except (InvalidOperation, ValueError, TypeError):
+                messages.error(
+                    request,
+                    "Enter a valid positive whole-number amount.",
+                    extra_tags='bill_msg'
+                )
+                return redirect('/#bill')
+
+            # Create the pending payment first
             payment = Payment.objects.create(
+                user=request.user if request.user.is_authenticated else None,
                 bill_type=bill_type,
                 house_number=house_number,
                 phone_number=formatted_phone,
                 amount=amount,
-                account_reference=account_ref,
+                account_reference=f"TEMP-{house_number}",
                 status='Pending'
             )
 
-            # Trigger STK Push safely
+            # Generate a short reference for Daraja
+            account_ref = f"CDW{payment.pk}"
+
+            payment.account_reference = account_ref
+            payment.save(update_fields=['account_reference'])
+
             try:
+                callback_url = getattr(settings, 'MPESA_CALLBACK_URL', '')
+
+                if not callback_url:
+                    raise ValueError("M-Pesa callback URL is not configured.")
+
                 cl = MpesaClient()
-                transaction_description = f"Payment for {bill_type}"
-                callback_url = 'https://stopwatch-unsightly-ovary.ngrok-free.dev/api/mpesa-callback/'
 
                 response = cl.stk_push(
                     formatted_phone,
                     amount,
                     account_ref,
-                    transaction_description,
+                    "CityDwells Bill",
                     callback_url
                 )
 
-                # Check response safely
-                response_code = getattr(response, 'response_code', None) or getattr(response, 'ResponseCode', None)
+                response_code = getattr(response, 'response_code', None)
+                checkout_id = getattr(response, 'checkout_request_id', None)
+                merchant_id = getattr(response, 'merchant_request_id', None)
+                response_description = getattr(
+                    response, 'response_description',
+                    'Unable to initiate payment.'
+                )
 
-                if str(response_code) == '0':
-                    messages.success(
+                if str(response_code) == '0' and checkout_id:
+
+                    payment.checkout_request_id = checkout_id
+                    payment.merchant_request_id = merchant_id
+                    payment.result_description = response_description
+
+                    payment.save(update_fields=[
+                        'checkout_request_id',
+                        'merchant_request_id',
+                        'result_description'
+                    ])
+
+                    messages.info(
                         request,
-                        f"STK Push prompt sent to {phone_number}. Please check your phone to enter your M-Pesa PIN.",
-                         extra_tags = 'bill_msg'
+                        f"M-Pesa payment request sent to {phone_number}. "
+                        "Please enter your PIN to complete the payment.",
+                        extra_tags='bill_msg'
                     )
+
                 else:
-                    description = getattr(response, 'response_description', 'Error triggering M-Pesa prompt')
-                    messages.error(request, f"Failed to initiate payment: {description}", extra_tags = 'bill_msg')
+
+                    payment.status = 'Failed'
+                    payment.result_description = response_description
+
+                    payment.save(update_fields=[
+                        'status',
+                        'result_description'
+                    ])
+
+                    messages.error(
+                        request,
+                        f"Payment initiation failed: {response_description}",
+                        extra_tags='bill_msg'
+                    )
 
             except Exception as e:
-                messages.error(request, f"Daraja connection error: {str(e)}", extra_tags = 'bill_msg')
+
+                payment.status = 'Failed'
+                payment.result_description = str(e)
+
+                payment.save(update_fields=[
+                    'status',
+                    'result_description'
+                ])
+
+                logging.exception("M-Pesa STK Push initiation failed")
+
+                messages.error(
+                    request,
+                    "Unable to initiate payment. Please try again later.",
+                    extra_tags='bill_msg'
+                )
 
             return redirect('/#bill')
 
@@ -87,9 +205,9 @@ def home(request):
             form = HouseApplicationForm(request.POST)
             if form.is_valid():
                 form.save()
-                messages.success(request, "Your house application request has been submitted successfully!", extra_tags = 'apply-house_msg')
+                messages.success(request, "Your house application request has been submitted successfully!", extra_tags='apply-house_msg')
             else:
-                messages.error(request, "Please correct the error in the house application form", extra_tags = 'apply-house_msg')
+                messages.error(request, "Please correct the error in the house application form", extra_tags='apply-house_msg')
             return redirect('/#apply-house')
 
         # 3. Feedback Form
@@ -97,48 +215,176 @@ def home(request):
             form = FeedbackForm(request.POST)
             if form.is_valid():
                 form.save()
-                messages.success(request, "Your feedback has been submitted successfully!", extra_tags = 'contact-us_msg')
+                messages.success(request, "Your feedback has been submitted successfully!", extra_tags='contact-us_msg')
             return redirect('/#contact-us')
 
     return render(request, 'home.html', {'houses': houses, 'agents': agents})
 
 
-@csrf_exempt  # Required because Safaricom sends POST requests without a CSRF token
+@csrf_exempt
+@require_POST
 def mpesa_callback(request):
-    if request.method == 'POST':
-        try:
-            data = json.loads(request.body.decode('utf-8'))
-            stk_callback = data.get('Body', {}).get('stkCallback', {})
 
-            result_code = stk_callback.get('ResultCode')
-            checkout_request_id = stk_callback.get('CheckoutRequestID')
+    try:
+        data = json.loads(request.body.decode('utf-8'))
 
-            # ResultCode 0 means transaction was successful
-            if result_code == 0:
-                meta_data = stk_callback.get('CallbackMetadata', {}).get('Item', [])
+        stk_callback = data.get('Body', {}).get('stkCallback', {})
+
+        checkout_request_id = stk_callback.get('CheckoutRequestID')
+        result_code = stk_callback.get('ResultCode')
+        result_description = stk_callback.get('ResultDesc', '')
+
+        if not checkout_request_id:
+            return JsonResponse({
+                "ResultCode": 0,
+                "ResultDesc": "Accepted"
+            })
+
+        with transaction.atomic():
+
+            payment = Payment.objects.select_for_update().filter(
+                checkout_request_id=checkout_request_id
+            ).first()
+
+            if payment is None:
+                logging.warning(
+                    "No payment found for checkout ID: %s",
+                    checkout_request_id
+                )
+
+                return JsonResponse({
+                    "ResultCode": 0,
+                    "ResultDesc": "Accepted"
+                })
+
+            # Prevent duplicate callbacks from changing a completed payment
+            if payment.status == 'Completed':
+                return JsonResponse({
+                    "ResultCode": 0,
+                    "ResultDesc": "Accepted"
+                })
+
+            payment.result_code = str(result_code)
+            payment.result_description = result_description
+
+            if str(result_code) == '0':
+
+                metadata = stk_callback.get(
+                    'CallbackMetadata', {}
+                ).get('Item', [])
 
                 mpesa_receipt = None
-                for item in meta_data:
+
+                for item in metadata:
+
                     if item.get('Name') == 'MpesaReceiptNumber':
                         mpesa_receipt = item.get('Value')
                         break
 
-                # Extract phone/account reference if needed, or update latest pending payment
-                # Find the pending payment record and update it
-                payment = Payment.objects.filter(status='Pending').last()
-                if payment:
-                    payment.transaction_id = mpesa_receipt
+                # A successful result must contain an M-Pesa receipt number
+                if mpesa_receipt:
+
+                    payment.transaction_id = str(mpesa_receipt)
                     payment.status = 'Completed'
-                    payment.save()
+
+                else:
+                    logging.error(
+                        "Successful callback missing M-Pesa receipt: %s",
+                        checkout_request_id
+                    )
 
             else:
-                # User cancelled or entered wrong PIN
-                payment = Payment.objects.filter(status='Pending').last()
-                if payment:
-                    payment.status = 'Failed'
-                    payment.save()
+                payment.status = 'Failed'
 
-        except Exception as e:
-            print("Callback processing error:", e)
+            payment.save()
 
-    return JsonResponse({"ResultCode": 0, "ResultDesc": "Accepted"})
+        return JsonResponse({
+            "ResultCode": 0,
+            "ResultDesc": "Accepted"
+        })
+
+    except Exception:
+
+        logging.exception("M-Pesa callback processing error")
+
+        return JsonResponse({
+            "ResultCode": 0,
+            "ResultDesc": "Accepted"
+        })
+
+
+@login_required
+def payment_status(request, payment_id):
+
+    payment = get_object_or_404(
+        Payment,
+        pk=payment_id,
+        user=request.user
+    )
+
+    return JsonResponse({
+        'status': payment.status,
+        'transaction_id': payment.transaction_id or '',
+        'result_description': payment.result_description or ''
+    })
+
+
+@ensure_csrf_cookie
+def tenant_register(request):
+
+    if request.user.is_authenticated:
+        return redirect('tenant_dashboard')
+
+    if request.method == 'POST':
+        form = TenantRegistrationForm(request.POST)
+
+        if form.is_valid():
+
+            user = form.save()
+
+            TenantProfile.objects.create(
+                user=user,
+                phone_number=form.cleaned_data['phone_number']
+            )
+
+            login(request, user)
+
+            messages.success(
+                request,
+                'Your CityDwells account has been created successfully.'
+            )
+
+            return redirect('tenant_dashboard')
+
+    else:
+        form = TenantRegistrationForm()
+
+    return render(
+        request,
+        'register.html',
+        {'form': form}
+    )
+
+@login_required
+def tenant_dashboard(request):
+    profile = TenantProfile.objects.filter(
+        user=request.user
+    ).select_related('house').first()
+
+    if profile is None:
+        return render(request, 'customer_dashboard.html', {
+            'profile': None,
+            'payments': Payment.objects.none(),
+            'error': 'Your tenant profile has not been created yet.'
+        })
+
+    payments = Payment.objects.filter(
+        user=request.user
+    ).order_by('-created_at')
+
+    context = {
+        'profile': profile,
+        'payments': payments,
+    }
+
+    return render(request, 'customer_dashboard.html', context)

@@ -1,0 +1,147 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Tenant Login | CityDwells{% endblock %}
+
+{% block content %}
+
+<style>
+    .login-section {
+        min-height: 80vh;
+        background: #f7f6f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 50px 15px;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 450px;
+        background: white;
+        padding: 35px;
+        border-radius: 16px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+    }
+
+    .login-title {
+        color: #153d2b;
+        font-weight: 700;
+    }
+
+    .login-btn {
+        background: #153d2b;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        width: 100%;
+    }
+
+    .login-btn:hover {
+        background: #245c40;
+    }
+</style>
+
+<section class="login-section">
+
+    <div class="login-card">
+
+        <div class="text-center mb-4">
+
+            <h2 class="login-title">Welcome Back</h2>
+
+            <p class="text-muted">
+                Log in to access your CityDwells tenant dashboard.
+            </p>
+
+        </div>
+
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+
+        {% if form.errors %}
+            <div class="alert alert-danger">
+                Your username or password is incorrect.
+                Please try again.
+            </div>
+        {% endif %}
+
+
+        <form method="POST" action="{% url 'tenant_login' %}">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+
+                <label for="id_username" class="form-label fw-semibold">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    name="username"
+                    id="id_username"
+                    class="form-control"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                >
+
+            </div>
+
+
+            <div class="mb-4">
+
+                <label for="id_password" class="form-label fw-semibold">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    name="password"
+                    id="id_password"
+                    class="form-control"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+            </div>
+
+
+            <button type="submit" class="login-btn">
+                Log In
+            </button>
+
+        </form>
+
+
+        <div class="text-center mt-4">
+
+            <p class="text-muted mb-1">
+                Don't have an account?
+            </p>
+
+            <a
+                href="{% url 'tenant_register' %}"
+                class="text-success fw-bold text-decoration-none"
+            >
+                Create an account
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

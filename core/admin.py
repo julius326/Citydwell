@@ -1,5 +1,12 @@
 from django.contrib import admin
-from .models import HouseApplication, Feedback, House, Agent
+from .models import (
+    HouseApplication,
+    Feedback,
+    House,
+    Agent,
+    Payment,
+    TenantProfile
+)
 
 
 @admin.register(HouseApplication)
@@ -23,3 +30,62 @@ class HouseAdmin(admin.ModelAdmin):
 class AgentAdmin(admin.ModelAdmin):
     list_display = ('name', 'phone_number', 'email')
     search_fields = ('name', 'phone_number', 'email')
+
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'id',
+        'house_number',
+        'bill_type',
+        'phone_number',
+        'amount',
+        'transaction_id',
+        'status',
+        'created_at'
+    )
+
+    list_filter = (
+        'bill_type',
+        'status',
+        'created_at'
+    )
+
+    search_fields = (
+        'house_number',
+        'phone_number',
+        'transaction_id',
+        'account_reference',
+        'checkout_request_id'
+    )
+
+    readonly_fields = (
+        'checkout_request_id',
+        'merchant_request_id',
+        'transaction_id',
+        'result_code',
+        'result_description',
+        'created_at'
+    )
+
+    ordering = ('-created_at',)
+
+@admin.register(TenantProfile)
+class TenantProfileAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'user',
+        'phone_number',
+        'house',
+        'date_registered',
+    )
+
+    search_fields = (
+        'user__username',
+        'user__email',
+        'phone_number',
+    )
+
+    list_filter = ('date_registered',)
+
+
