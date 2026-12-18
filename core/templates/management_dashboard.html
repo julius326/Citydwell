@@ -1,0 +1,136 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Management Dashboard | CityDwells{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Management Dashboard</h2>
+        <p class="text-muted">
+            CityDwells property management overview.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <h6 class="text-muted">Total Tenants</h6>
+                <h2>{{ total_tenants }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <h6 class="text-muted">Total Apartments</h6>
+                <h2>{{ total_houses }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <h6 class="text-muted">Occupied Apartments</h6>
+                <h2>{{ occupied_houses }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <h6 class="text-muted">Available Apartments</h6>
+                <h2>{{ available_houses }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <h6 class="text-muted">Payments Received</h6>
+                <h3>KSh {{ total_payments_received|floatformat:2 }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <h6 class="text-muted">Pending Payments</h6>
+                <h2>{{ pending_payments }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <h6 class="text-muted">Unassigned Tenants</h6>
+                <h2>{{ unassigned_tenants }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-5">
+        <h4>Maintenance Overview</h4>
+
+        <div class="row g-3 mt-2">
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm p-3">
+                    <h6>Pending Requests</h6>
+                    <h3>{{ pending_requests }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm p-3">
+                    <h6>In Progress</h6>
+                    <h3>{{ in_progress_requests }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm p-3">
+                    <h6>Resolved Requests</h6>
+                    <h3>{{ resolved_requests }}</h3>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    </div>
+
+    <!-- Tenant Management -->
+    <div class="mt-5">
+        <h4 class="fw-bold">Tenant Management</h4>
+        <p class="text-muted">
+            Manage tenant profiles, apartment allocations and tenant records.
+        </p>
+
+        <div class="row g-3">
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <div class="mb-3">
+                        <i class="bi bi-people fs-2 text-success"></i>
+                    </div>
+
+                    <h5 class="fw-bold">Tenant Directory</h5>
+
+                    <p class="text-muted">
+                        View registered tenants, search their details
+                        and check their apartment allocation.
+                    </p>
+
+                    <a href="{% url 'tenant_management' %}"
+                       class="btn btn-success mt-auto">
+                        Manage Tenants
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+

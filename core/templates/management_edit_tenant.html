@@ -1,0 +1,74 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit Tenant | CityDwells{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <div class="mb-4">
+                <a href="{% url 'tenant_detail' tenant.id %}"
+                   class="text-decoration-none text-success">
+                    <i class="bi bi-arrow-left"></i> Back to Tenant Details
+                </a>
+
+                <h2 class="fw-bold mt-3">Edit Tenant Information</h2>
+
+                <p class="text-muted">
+                    Update the personal information for
+                    {{ tenant.user.get_full_name|default:tenant.user.username }}.
+                </p>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        {% for field in form %}
+                            <div class="mb-3">
+
+                                <label class="form-label fw-semibold">
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                                {% for error in field.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+                        {% endfor %}
+
+                        <div class="d-flex gap-2 mt-4">
+
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-save"></i> Save Changes
+                            </button>
+
+                            <a href="{% url 'tenant_detail' tenant.id %}"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

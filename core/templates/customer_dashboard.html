@@ -106,6 +106,12 @@
                 </p>
             </div>
 
+            <a href="{% url 'tenant_submit_request' %}"
+                class="btn btn-success">
+                <i class="bi bi-tools me-2"></i>
+                Submit a Request
+            </a>
+
             <form method="POST" action="{% url 'tenant_logout' %}">
                 {% csrf_token %}
 
@@ -256,6 +262,20 @@
                         </strong>
                     </p>
 
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+
+                    <a href="{% url 'tenant_edit_profile' %}"
+                        class="btn btn-outline-success">
+                        Edit Profile
+                    </a>
+
+                    <a href="{% url 'tenant_submit_request' %}"
+                        class="btn btn-success">
+                        Submit a Request
+                    </a>
+
+</div>
+
                 </div>
 
             </div>
@@ -275,7 +295,10 @@
                             <span class="dashboard-label">House number</span><br>
                             <strong>{{ profile.house.house_number }}</strong>
                         </p>
-
+                        <p>
+                            <span class="dashboard-label"> Apartment Type:</span><br>
+                            <strong>{{ profile.house.apartment_type }}</strong>
+                        </p>
                         <p>
                             <span class="dashboard-label">Monthly rent</span><br>
                             <strong>
@@ -413,6 +436,112 @@
             </div>
 
         </div>
+
+<!-- My Requests Section -->
+<div class="card border-0 shadow-sm rounded-4 mt-4">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+
+            <div>
+                <h4 class="mb-1">My Requests</h4>
+                <p class="text-muted mb-0">
+                    Track your complaints and maintenance requests.
+                </p>
+            </div>
+
+            <a href="{% url 'tenant_submit_request' %}"
+               class="btn btn-success">
+                Submit New Request
+            </a>
+
+        </div>
+
+        {% if requests %}
+
+            <div class="table-responsive">
+
+                <table class="table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Type</th>
+                            <th>Date Submitted</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in requests %}
+
+                            <tr>
+                                <td>
+                                    <strong>{{ item.subject }}</strong>
+                                    <div class="small text-muted">
+                                        {{ item.description|truncatechars:60 }}
+                                    </div>
+                                </td>
+
+                                <td>{{ item.request_type }}</td>
+
+                                <td>
+                                    {{ item.created_at|date:"d M Y" }}
+                                </td>
+
+                                <td>
+                                    {% if item.status == 'Pending' %}
+                                        <span class="badge bg-warning text-dark">
+                                            Pending
+                                        </span>
+
+                                    {% elif item.status == 'In Progress' %}
+                                        <span class="badge bg-primary">
+                                            In Progress
+                                        </span>
+
+                                    {% elif item.status == 'Resolved' %}
+                                        <span class="badge bg-success">
+                                            Resolved
+                                        </span>
+
+                                    {% else %}
+                                        <span class="badge bg-secondary">
+                                            {{ item.status }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="text-center py-4">
+                <p class="text-muted mb-3">
+                    You haven't submitted any requests yet.
+                </p>
+
+                <a href="{% url 'tenant_submit_request' %}"
+                   class="btn btn-outline-success">
+                    Submit Your First Request
+                </a>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
 
     </div>
 

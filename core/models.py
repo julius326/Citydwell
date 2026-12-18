@@ -81,13 +81,31 @@ class Payment(models.Model):
         return f"{self.house_number} - {self.bill_type} - KSH {self.amount} ({self.status})"
 
 class House(models.Model):
+
+    APARTMENT_TYPES = [
+        ('Bedsitter', 'Bedsitter'),
+        ('1-Bedroom', '1-Bedroom'),
+    ]
+
     house_number = models.CharField(max_length=50)
+
+    apartment_type = models.CharField(
+        max_length=20,
+        choices=APARTMENT_TYPES,
+        default='Bedsitter'
+    )
+
     description = models.TextField()
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    image = models.ImageField(upload_to='houses/')  # Saves under media/houses/
+
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    image = models.ImageField(upload_to='houses/')
 
     def __str__(self):
-        return self.house_number
+        return f"{self.house_number} - {self.apartment_type}"
 
 class TenantProfile(models.Model):
 
@@ -125,3 +143,47 @@ class Agent(models.Model):
 
     def __str__(self):
         return self.name
+
+
+
+class MaintenanceRequest(models.Model):
+
+    REQUEST_TYPES = [
+        ('Maintenance', 'Maintenance'),
+        ('Complaint', 'Complaint'),
+        ('Other', 'Other'),
+    ]
+
+    STATUS_CHOICES = [
+        ('Pending', 'Pending'),
+        ('In Progress', 'In Progress'),
+        ('Resolved', 'Resolved'),
+    ]
+
+    tenant = models.ForeignKey(
+        TenantProfile,
+        on_delete=models.PROTECT,
+        related_name='requests'
+    )
+
+    request_type = models.CharField(
+        max_length=20,
+        choices=REQUEST_TYPES
+    )
+
+    subject = models.CharField(max_length=150)
+
+    description = models.TextField()
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='Pending'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.tenant.user.username} - {self.subject}"

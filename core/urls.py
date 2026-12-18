@@ -33,5 +33,40 @@ urlpatterns = [
 
     # Tenant dashboard
     path('tenant/dashboard/', views.tenant_dashboard, name='tenant_dashboard'),
+    path(
+        'tenant/edit-profile/',
+        views.tenant_edit_profile,
+        name='tenant_edit_profile'
+    ),
+
+    path(
+        'tenant/submit-request/',
+        views.tenant_submit_request,
+        name='tenant_submit_request'
+    ),
+
+    path(
+        'management/dashboard/',
+        views.management_dashboard,
+        name='management_dashboard'
+    ),
+
+    path(
+        'management/tenants/',
+        views.tenant_management,
+        name='tenant_management'
+    ),
+
+    path(
+        'management/tenants/<int:tenant_id>/',
+        views.tenant_detail,
+        name='tenant_detail'
+    ),
+    path(
+        'management/tenants/<int:tenant_id>/edit/',
+        views.management_edit_tenant,
+        name='management_edit_tenant'
+    ),
 ]
+
 
